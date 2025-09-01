@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Biometric Security Portal</title>
+  <style>
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #121217;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+    
+    h1 {
+      color: #ff79c6;
+      margin-bottom: 2rem;
+    }
+    .container {
+      background: #1f1f2e;
+      padding: 2rem;
+      border-radius: 8px;
+      width: 320px;
+      box-shadow: 0 8px 20px rgb(66 230 149 / 0.45);
+      margin-bottom: 2rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: none;
+      background: #2e2e44;
+      color: #eee;
+    }
+    button {
+      width: 100%;
+      padding: 0.7rem;
+      background: #40a9ff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    button:hover {
+      background: #ff79c6;
+    }
+    .msg {
+      min-height: 24px;
+      padding: 4px 0;
+      font-size: 1em;
+    }
+  </style>
+</head>
+<body>
+   <video autoplay muted loop playsinline id="bgVideo">
+    <source src="cosmic-rotation.3840x2160.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+  <h1>Security Portal</h1>
+  <div class="container" id="register">
+    <h2>Register</h2>
+    <form id="registerForm">
+      <label>Username</label>
+      <input type="text" id="regUsername" required>
+      <label>Password</label>
+      <input type="password" id="regFingerprint" required>
+      <button type="submit">Register</button>
+      <div class="msg" id="regMsg"></div>
+    </form>
+  </div>
+  <div class="container" id="auth">
+    <h2>Authenticate</h2>
+    <form id="authForm">
+      <label>Username</label>
+      <input type="text" id="authUsername" required>
+      <label>Password</label>
+      <input type="password" id="authFingerprint" required>
+      <button type="submit">Authenticate</button>
+      <div class="msg" id="authMsg"></div>
+    </form>
+  </div>
+  <script>
+    function handleResponse(msgBox, resp) {
+      msgBox.textContent = resp.message;
+      msgBox.style.color = resp.message.includes('success') ? '#4fff7f' : '#ff7961';
+    }
+    document.getElementById('registerForm').onsubmit = async function(e){
+      e.preventDefault();
+      let msg = document.getElementById('regMsg');
+      msg.textContent = '';
+      const username = document.getElementById('regUsername').value.trim();
+      const fingerprint = document.getElementById('regFingerprint').value.trim();
+      if(!username || !fingerprint){
+        msg.textContent = 'All fields required';
+        msg.style.color = '#ff7961';
+        return;
+      }
+      const resp = await fetch('/register', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({username, fingerprint})
+      });
+      handleResponse(msg, await resp.json());
+    };
+    document.getElementById('authForm').onsubmit = async function(e){
+      e.preventDefault();
+      let msg = document.getElementById('authMsg');
+      msg.textContent = '';
+      const username = document.getElementById('authUsername').value.trim();
+      const fingerprint = document.getElementById('authFingerprint').value.trim();
+      if(!username || !fingerprint){
+        msg.textContent = 'All fields required';
+        msg.style.color = '#ff7961';
+        return;
+      }
+      const resp = await fetch('/authenticate', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({username, fingerprint})
+      });
+      const data = await resp.json();
+      handleResponse(msg, data);
+      if(data.message && data.message.toLowerCase().includes('success')) {
+        window.location.href = 'service.html'; // Redirect on successful login
+      }
+    };
+  </script>
+</body>
+</html>
